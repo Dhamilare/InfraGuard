@@ -1,0 +1,17 @@
+Django>=5.1,<5.2
+djangorestframework>=3.15
+django-allauth[socialaccount,mfa]>=65.0
+psycopg[binary]>=3.2
+celery>=5.4
+redis>=5.2
+django-htmx>=1.21
+weasyprint>=63.0
+django-storages[azure]>=1.14
+azure-storage-blob>=12.23
+cryptography>=43.0
+requests>=2.32
+msal>=1.31
+Pillow>=11.0
+python-decouple>=3.8
+gunicorn>=23.0
+whitenoise>=6.8
