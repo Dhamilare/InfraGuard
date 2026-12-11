@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Confirm Email — InfraGuard{% endblock %}
+{% block body %}
+<div class="min-h-screen flex items-center justify-center px-4 bg-slate-50">
+    <div class="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-lg">
+        {% if confirmation %}
+            <h1 class="text-lg font-bold text-slate-900 mb-2">Confirm email address</h1>
+            <p class="text-xs text-slate-600 mb-6">Confirm <strong>{{ confirmation.email_address.email }}</strong> for your InfraGuard account.</p>
+            <form method="post" action="{% url 'account_confirm_email' confirmation.key %}">
+                {% csrf_token %}
+                <button type="submit" class="w-full rounded-lg bg-blue-700 py-2.5 text-sm font-semibold text-white">Confirm Email</button>
+            </form>
+        {% else %}
+            <h1 class="text-lg font-bold text-slate-900 mb-2">Link invalid or expired</h1>
+            <a href="{% url 'account_login' %}" class="mt-4 inline-block w-full rounded-lg bg-blue-700 py-2.5 text-sm font-semibold text-white">Sign In</a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

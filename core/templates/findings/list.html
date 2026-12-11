@@ -1,0 +1,40 @@
+{% extends "app_base.html" %}
+{% block title %}Findings Register — {{ organization.name }}{% endblock %}
+{% block topbar_title %}Findings & Remediation Register{% endblock %}
+{% block content %}
+<div class="mb-6">
+    <h1 class="text-xl font-bold text-slate-900">Security &amp; Infrastructure Findings</h1>
+    <p class="text-xs text-slate-500 mt-1">Filter by severity or status and execute PowerShell remediation steps.</p>
+</div>
+
+<div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs mb-5">
+    <form hx-get="{% url 'findings_register' %}" hx-target="#findingsTableWrap" hx-push-url="true"
+          class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+        <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Severity</label>
+            <select name="severity" onchange="this.form.requestSubmit()" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+                <option value="">All Severities</option>
+                <option value="CRITICAL" {% if request.GET.severity == 'CRITICAL' %}selected{% endif %}>Critical</option>
+                <option value="HIGH" {% if request.GET.severity == 'HIGH' %}selected{% endif %}>High</option>
+                <option value="MEDIUM" {% if request.GET.severity == 'MEDIUM' %}selected{% endif %}>Medium</option>
+                <option value="LOW" {% if request.GET.severity == 'LOW' %}selected{% endif %}>Low</option>
+            </select>
+        </div>
+        <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Status</label>
+            <select name="status" onchange="this.form.requestSubmit()" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+                <option value="">All Statuses</option>
+                <option value="OPEN" {% if request.GET.status == 'OPEN' %}selected{% endif %}>Open</option>
+                <option value="IN_PROGRESS" {% if request.GET.status == 'IN_PROGRESS' %}selected{% endif %}>In Progress</option>
+                <option value="RESOLVED" {% if request.GET.status == 'RESOLVED' %}selected{% endif %}>Resolved</option>
+                <option value="ACCEPTED_RISK" {% if request.GET.status == 'ACCEPTED_RISK' %}selected{% endif %}>Accepted Risk</option>
+            </select>
+        </div>
+        <a href="{% url 'findings_register' %}" class="inline-flex justify-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">Reset Filters</a>
+    </form>
+</div>
+
+<div id="findingsTableWrap" class="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+    {% include "findings/_findings_table.html" %}
+</div>
+{% endblock %}

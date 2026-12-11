@@ -1,0 +1,88 @@
+{% extends "app_base.html" %}
+{% block title %}Infrastructure & SSL — {{ organization.name }}{% endblock %}
+{% block topbar_title %}Infrastructure Register & SSL Monitoring{% endblock %}
+{% block content %}
+<div class="mb-6">
+    <h1 class="text-xl font-bold text-slate-900">Infrastructure &amp; Certificates</h1>
+    <p class="text-xs text-slate-500 mt-1">Track servers, domain controllers, cloud workloads, and TLS/SSL certificate expiry.</p>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-6">
+    <div class="lg:col-span-8 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+        <h3 class="text-sm font-bold text-slate-900 mb-3">IT Asset Inventory ({{ assets.count }})</h3>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+                <thead class="bg-slate-50 text-slate-500 uppercase text-[11px] border-b border-slate-200">
+                    <tr><th class="px-3 py-2.5">Asset</th><th class="px-3 py-2.5">Type</th><th class="px-3 py-2.5">Branch</th><th class="px-3 py-2.5">Criticality</th><th class="px-3 py-2.5">Action</th></tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    {% for asset in assets %}
+                    <tr class="hover:bg-slate-50">
+                        <td class="px-3 py-3"><div class="font-semibold text-slate-900">{{ asset.name }}</div><div class="text-[11px] text-slate-400">{{ asset.operating_system }} {{ asset.os_version }}</div></td>
+                        <td class="px-3 py-3 text-slate-600">{{ asset.get_asset_type_display }}</td>
+                        <td class="px-3 py-3 text-slate-600">{{ asset.location_branch|default:"—" }}</td>
+                        <td class="px-3 py-3"><span class="rounded-full bg-slate-100 px-2.5 py-0.5 font-bold text-slate-700">{{ asset.criticality }}</span></td>
+                        <td class="px-3 py-3">
+                            <form method="post" action="{% url 'asset_delete' asset.id %}" onsubmit="return confirm('Delete {{ asset.name }}?');">
+                                {% csrf_token %}
+                                <button type="submit" class="text-xs font-semibold text-red-600 hover:underline">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="5" class="px-3 py-4 text-slate-400">No assets added yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="lg:col-span-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+        <h3 class="text-sm font-bold text-slate-900 mb-3">Register New Asset</h3>
+        <form method="post" class="space-y-3">
+            {% csrf_token %}
+            {% for field in asset_form %}
+            <div><label class="block text-xs font-semibold text-slate-700 mb-1">{{ field.label }}</label>{{ field }}</div>
+            {% endfor %}
+            <button type="submit" name="create_asset" class="btn-brand w-full rounded-lg py-2.5 text-xs font-semibold">Add Asset</button>
+        </form>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <div class="lg:col-span-8 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+        <h3 class="text-sm font-bold text-slate-900 mb-3">SSL &amp; Domain Watchdog</h3>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+                <thead class="bg-slate-50 text-slate-500 uppercase text-[11px] border-b border-slate-200">
+                    <tr><th class="px-3 py-2.5">Domain</th><th class="px-3 py-2.5">Issuer</th><th class="px-3 py-2.5">SSL Expires</th><th class="px-3 py-2.5">Status</th><th class="px-3 py-2.5">Check</th></tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    {% for cert in certs %}
+                    <tr>
+                        <td class="px-3 py-3 font-semibold text-slate-900">{{ cert.domain_name }}:{{ cert.port }}</td>
+                        <td class="px-3 py-3 text-slate-600">{{ cert.issuer|default:"—" }}</td>
+                        <td class="px-3 py-3 text-slate-600">{{ cert.ssl_expiry_date|date:"d M Y"|default:"Pending" }}</td>
+                        <td class="px-3 py-3"><span class="rounded-full px-2.5 py-0.5 font-bold {% if cert.status == 'HEALTHY' %}bg-emerald-50 text-emerald-700{% elif cert.status == 'WARNING' %}bg-amber-50 text-amber-700{% else %}bg-red-50 text-red-700{% endif %}">{{ cert.get_status_display }}</span></td>
+                        <td class="px-3 py-3"><a href="{% url 'run_ssl_check' cert.id %}" class="rounded-lg border border-slate-300 px-2.5 py-1 font-semibold text-slate-700 hover:bg-slate-50">Check Now</a></td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="5" class="px-3 py-4 text-slate-400">No domains monitored yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="lg:col-span-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+        <h3 class="text-sm font-bold text-slate-900 mb-3">Monitor Domain / SSL</h3>
+        <form method="post" class="space-y-3">
+            {% csrf_token %}
+            {% for field in cert_form %}
+            <div><label class="block text-xs font-semibold text-slate-700 mb-1">{{ field.label }}</label>{{ field }}</div>
+            {% endfor %}
+            <button type="submit" name="create_cert" class="btn-brand w-full rounded-lg py-2.5 text-xs font-semibold">Add &amp; Check SSL</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -25,17 +25,31 @@ from .models import (
 
 
 def _apply_control_classes(form):
-    for name, field in form.fields.items():
+    base_input = (
+        "w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 "
+        "placeholder-slate-400 shadow-xs transition duration-150 "
+        "focus:border-blue-600 focus:outline-none focus:ring-4 focus:ring-blue-600/10 "
+        "disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500"
+    )
+    for _, field in form.fields.items():
         widget = field.widget
         if isinstance(widget, forms.CheckboxInput):
-            widget.attrs.setdefault("class", "ig-checkbox")
+            widget.attrs["class"] = (
+                "h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-600/20 cursor-pointer"
+            )
         elif isinstance(widget, forms.Select):
-            widget.attrs.setdefault("class", "ig-select")
+            widget.attrs["class"] = base_input
         elif isinstance(widget, forms.Textarea):
-            widget.attrs.setdefault("class", "ig-textarea")
+            widget.attrs["class"] = base_input
             widget.attrs.setdefault("rows", 3)
+        elif isinstance(widget, forms.ClearableFileInput):
+            widget.attrs["class"] = (
+                "block w-full text-sm text-slate-600 file:mr-3 file:rounded-lg file:border-0 "
+                "file:bg-slate-100 file:px-3.5 file:py-2 file:text-xs file:font-semibold file:text-slate-700 "
+                "hover:file:bg-slate-200"
+            )
         else:
-            widget.attrs.setdefault("class", "ig-input")
+            widget.attrs["class"] = base_input
 
 
 # ------------------------------------------------------------------
@@ -44,9 +58,11 @@ def _apply_control_classes(form):
 class CustomLoginForm(LoginForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["login"].label = "Work Email"
-        self.fields["login"].widget.attrs.update({"placeholder": "you@company.com.ng", "autocomplete": "email"})
-        self.fields["password"].widget.attrs.update({"placeholder": "Enter your password"})
+        if "login" in self.fields:
+            self.fields["login"].label = "Work Email"
+            self.fields["login"].widget.attrs.update({"placeholder": "you@company.com.ng", "autocomplete": "email"})
+        if "password" in self.fields:
+            self.fields["password"].widget.attrs.update({"placeholder": "Enter your password"})
         _apply_control_classes(self)
 
 

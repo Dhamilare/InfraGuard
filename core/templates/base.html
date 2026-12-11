@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}InfraGuard — IT Resilience & Compliance Platform{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['{{ active_org.font_family|default:"Inter" }}', 'Inter', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            primary: 'var(--ig-primary)',
+                            accent: 'var(--ig-accent)',
+                        }
+                    },
+                    keyframes: {
+                        fadeUp: {
+                            '0%': { opacity: '0', transform: 'translateY(12px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        },
+                        slideIn: {
+                            '0%': { opacity: '0', transform: 'translateX(14px)' },
+                            '100%': { opacity: '1', transform: 'translateX(0)' },
+                        }
+                    },
+                    animation: {
+                        'fade-up': 'fadeUp 0.4s cubic-bezier(0.22, 1, 0.36, 1) both',
+                        'slide-in': 'slideIn 0.3s ease-out both',
+                    }
+                }
+            }
+        }
+    </script>
+    <script src="https://unpkg.com/htmx.org@2.0.3"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+    <style>
+        :root {
+            --ig-primary: {{ active_org.primary_color|default:'#1D4ED8' }};
+            --ig-accent: {{ active_org.accent_color|default:'#0F766E' }};
+            --ig-bg: {% if active_org.theme_preset == 'emerald_trust' %}#F5FBF8{% elif active_org.theme_preset == 'indigo_shield' %}#F7F8FE{% elif active_org.theme_preset == 'crimson_guard' %}#FDF8F8{% elif active_org.theme_preset == 'slate_clean' %}#F8FAFC{% else %}#F8FAFC{% endif %};
+        }
+        html { font-size: 14px; }
+        body { background-color: var(--ig-bg); color: #0F172A; font-family: '{{ active_org.font_family|default:"Inter" }}', sans-serif; }
+        /* Fallback styling for un-customized third-party inputs (e.g. Allauth MFA) */
+        .ig-form-scope input[type="text"],
+        .ig-form-scope input[type="email"],
+        .ig-form-scope input[type="password"],
+        .ig-form-scope input[type="number"],
+        .ig-form-scope input[type="url"],
+        .ig-form-scope input[type="date"],
+        .ig-form-scope select,
+        .ig-form-scope textarea {
+            width: 100%; border-radius: 0.5rem; border: 1px solid #CBD5E1; background: #FFFFFF;
+            padding: 0.625rem 0.875rem; font-size: 14px; color: #0F172A; transition: all 150ms ease;
+        }
+        .ig-form-scope input:focus, .ig-form-scope select:focus, .ig-form-scope textarea:focus {
+            outline: none; border-color: var(--ig-primary); box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+        }
+        .btn-brand { background-color: var(--ig-primary); color: #FFFFFF; }
+        .btn-brand:hover { filter: brightness(0.92); }
+    </style>
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="min-h-full antialiased selection:bg-blue-100 selection:text-blue-900" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+    {% block body %}{% endblock %}
+    <script>
+        function copyCodeBlock(btn, targetId) {
+            const el = document.getElementById(targetId);
+            if (!el) return;
+            navigator.clipboard.writeText(el.innerText).then(() => {
+                const orig = btn.innerText;
+                btn.innerText = "Copied!";
+                setTimeout(() => { btn.innerText = orig; }, 1800);
+            });
+        }
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
+```
+
+#### 2. `templates/app_base.html` (Responsive Enterprise SaaS Shell + Mobile Drawer)
+```html
+{% extends "base.html" %}
+{% block body %}
+<div class="min-h-screen flex bg-slate-50/80">
+    <!-- Mobile Backdrop -->
+    <div id="sidebarBackdrop" onclick="toggleSidebar(false)"
+         class="fixed inset-0 z-40 bg-slate-900/30 backdrop-blur-[2px] hidden lg:hidden transition-opacity"></div>
+
+    <!-- Sidebar Navigation -->
+    <aside id="igSidebar"
+           class="fixed inset-y-0 left-0 z-50 w-72 -translate-x-full lg:translate-x-0 lg:static lg:w-64 flex-shrink-0 bg-white border-r border-slate-200/90 flex flex-col transition-transform duration-200 ease-out">
+        <div class="h-16 px-5 border-b border-slate-200/80 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                {% if active_org and active_org.logo %}
+                    <img src="{{ active_org.logo.url }}" alt="{{ active_org.name }}" class="h-9 w-9 rounded-lg object-contain border border-slate-200 bg-white p-0.5 flex-shrink-0">
+                {% else %}
+                    <div class="h-9 w-9 rounded-lg flex items-center justify-center text-white font-bold text-sm shadow-sm flex-shrink-0"
+                         style="background: linear-gradient(135deg, var(--ig-primary), var(--ig-accent));">IG</div>
+                {% endif %}
+                <div class="min-w-0">
+                    <div class="font-bold text-slate-900 truncate text-sm">{{ active_org.name|default:"InfraGuard" }}</div>
+                    <div class="text-[11px] font-medium text-slate-500 truncate">
+                        {% if active_org %}{{ active_org.get_org_type_display }}{% else %}IT Resilience{% endif %}
+                    </div>
+                </div>
+            </div>
+            <button type="button" onclick="toggleSidebar(false)" class="lg:hidden p-1.5 rounded-lg text-slate-500 hover:bg-slate-100">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+        </div>
+
+        <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-1">
+            <div class="px-3 pt-1 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">Resilience Hub</div>
+            <a href="{% url 'dashboard' %}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition {% if request.resolver_match.url_name == 'dashboard' %}bg-blue-50 text-blue-700 font-semibold{% else %}text-slate-600 hover:bg-slate-100 hover:text-slate-900{% endif %}">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+                Executive Dashboard
+            </a>
+            <a href="{% url 'asset_inventory' %}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition {% if request.resolver_match.url_name == 'asset_inventory' %}bg-blue-50 text-blue-700 font-semibold{% else %}text-slate-600 hover:bg-slate-100 hover:text-slate-900{% endif %}">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2"/></svg>
+                Infrastructure &amp; SSL
+            </a>
+            <a href="{% url 'assessment_integrations' %}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition {% if request.resolver_match.url_name == 'assessment_integrations' %}bg-blue-50 text-blue-700 font-semibold{% else %}text-slate-600 hover:bg-slate-100 hover:text-slate-900{% endif %}">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                M365 &amp; AD Assessments
+            </a>
+
+            <div class="px-3 pt-4 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">Assurance &amp; Audit</div>
+            <a href="{% url 'findings_register' %}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition {% if 'finding' in request.resolver_match.url_name %}bg-blue-50 text-blue-700 font-semibold{% else %}text-slate-600 hover:bg-slate-100 hover:text-slate-900{% endif %}">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                Findings &amp; Remediation
+            </a>
+            <a href="{% url 'backup_and_dr' %}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition {% if request.resolver_match.url_name == 'backup_and_dr' %}bg-blue-50 text-blue-700 font-semibold{% else %}text-slate-600 hover:bg-slate-100 hover:text-slate-900{% endif %}">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4"/></svg>
+                Backup &amp; DR Drills
+            </a>
+            <a href="{% url 'compliance_register' %}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition {% if request.resolver_match.url_name == 'compliance_register' %}bg-blue-50 text-blue-700 font-semibold{% else %}text-slate-600 hover:bg-slate-100 hover:text-slate-900{% endif %}">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+                Compliance &amp; NDPA
+            </a>
+            <a href="{% url 'reports_center' %}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition {% if request.resolver_match.url_name == 'reports_center' %}bg-blue-50 text-blue-700 font-semibold{% else %}text-slate-600 hover:bg-slate-100 hover:text-slate-900{% endif %}">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+                Reports &amp; PDF Export
+            </a>
+
+            <div class="px-3 pt-4 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">Workspace &amp; Access</div>
+            <a href="{% url 'organization_settings' %}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition {% if request.resolver_match.url_name == 'organization_settings' %}bg-blue-50 text-blue-700 font-semibold{% else %}text-slate-600 hover:bg-slate-100 hover:text-slate-900{% endif %}">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                Branding &amp; Settings
+            </a>
+            <a href="{% url 'team_management' %}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition {% if request.resolver_match.url_name == 'team_management' %}bg-blue-50 text-blue-700 font-semibold{% else %}text-slate-600 hover:bg-slate-100 hover:text-slate-900{% endif %}">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                Team &amp; MSP Access
+            </a>
+            <a href="{% url 'organization_onboarding' %}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                New Organization
+            </a>
+
+            <div class="px-3 pt-4 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">Security</div>
+            <a href="{% url 'mfa_index' %}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition {% if 'mfa' in request.resolver_match.url_name %}bg-blue-50 text-blue-700 font-semibold{% else %}text-slate-600 hover:bg-slate-100 hover:text-slate-900{% endif %}">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                Two-Factor Auth (MFA)
+            </a>
+            <a href="{% url 'account_change_password' %}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg>
+                Change Password
+            </a>
+        </nav>
+
+        <div class="p-4 border-t border-slate-200 bg-slate-50/70">
+            <div class="text-xs font-semibold text-slate-900 truncate">{{ request.user.full_name }}</div>
+            <div class="text-[11px] text-slate-500 truncate mb-2.5">{{ request.user.email }}</div>
+            <form method="post" action="{% url 'account_logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition">
+                    Sign Out
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 min-w-0 flex flex-col">
+        <header class="h-16 sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200 px-4 sm:px-7 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <button type="button" onclick="toggleSidebar(true)" class="lg:hidden p-2 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                </button>
+                <span class="text-sm font-semibold text-slate-600 truncate">{% block topbar_title %}InfraGuard Workspace{% endblock %}</span>
+            </div>
+
+            <div class="flex items-center gap-2.5">
+                {% if accessible_orgs %}
+                <div class="relative" id="orgSwitcherWrap">
+                    <button type="button" onclick="document.getElementById('orgSwitcherMenu').classList.toggle('hidden')"
+                            class="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-xs hover:bg-slate-50 transition">
+                        <span class="hidden sm:inline text-slate-400 font-medium">Workspace:</span>
+                        <span class="max-w-[130px] sm:max-w-[200px] truncate">{{ active_org.name }}</span>
+                        <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                    </button>
+                    <div id="orgSwitcherMenu" class="hidden absolute right-0 mt-2 w-64 rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg z-50 animate-fade-up">
+                        <div class="px-2.5 py-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">Switch Organization</div>
+                        {% for org_item in accessible_orgs %}
+                        <a href="{% url 'switch_organization' org_item.id %}"
+                           class="flex items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-100 transition">
+                            <span class="truncate">{{ org_item.name }}</span>
+                            {% if active_org and org_item.id == active_org.id %}
+                                <span class="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">Active</span>
+                            {% elif org_item.parent_msp_id %}
+                                <span class="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600">Client</span>
+                            {% endif %}
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+                {% if active_org_role %}
+                <span class="hidden md:inline-flex items-center rounded-full bg-blue-50 px-2.5 py-1 text-[11px] font-bold text-blue-700 border border-blue-100">{{ active_org_role }}</span>
+                {% endif %}
+            </div>
+        </header>
+
+        <main class="flex-1 px-4 py-6 sm:px-7 sm:py-7 max-w-7xl w-full mx-auto">
+            {% if messages %}
+            <div class="space-y-2 mb-5">
+                {% for message in messages %}
+                <div class="flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-sm animate-slide-in
+                    {% if message.tags == 'error' %}bg-red-50 border-red-200 text-red-800
+                    {% elif message.tags == 'success' %}bg-emerald-50 border-emerald-200 text-emerald-800
+                    {% elif message.tags == 'warning' %}bg-amber-50 border-amber-200 text-amber-800
+                    {% else %}bg-blue-50 border-blue-200 text-blue-800{% endif %}">
+                    <span class="font-medium">{{ message }}</span>
+                    <button type="button" onclick="this.parentElement.remove()" class="text-xs font-bold opacity-70 hover:opacity-100">✕</button>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <div class="animate-fade-up">
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+    </div>
+</div>
+<script>
+    function toggleSidebar(open) {
+        const sb = document.getElementById("igSidebar");
+        const bd = document.getElementById("sidebarBackdrop");
+        if (open) {
+            sb.classList.remove("-translate-x-full");
+            bd.classList.remove("hidden");
+        } else {
+            sb.classList.add("-translate-x-full");
+            bd.classList.add("hidden");
+        }
+    }
+    document.addEventListener("click", (e) => {
+        const wrap = document.getElementById("orgSwitcherWrap");
+        const menu = document.getElementById("orgSwitcherMenu");
+        if (wrap && menu && !wrap.contains(e.target)) menu.classList.add("hidden");
+    });
+</script>
+{% endblock %}

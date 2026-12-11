@@ -1,0 +1,24 @@
+{% extends "app_base.html" %}
+{% block title %}Enable Authenticator App — InfraGuard{% endblock %}
+{% block topbar_title %}Enable MFA{% endblock %}
+{% block content %}
+<div class="max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xs ig-form-scope">
+    <h2 class="text-base font-bold text-slate-900 mb-2">Scan QR Code</h2>
+    <p class="text-xs text-slate-500 mb-4">Scan with Microsoft or Google Authenticator, then enter the 6-digit code.</p>
+    <div class="flex flex-col items-center justify-center p-4 rounded-xl border border-slate-200 bg-slate-50 mb-4">
+        {% if totp_svg %}{{ totp_svg|safe }}{% elif totp_svg_data_uri %}<img src="{{ totp_svg_data_uri }}" alt="QR" class="max-w-[180px]">{% endif %}
+        {% if form.secret %}<div class="mt-2 text-xs text-slate-500">Key: <code>{{ form.secret }}</code></div>{% endif %}
+    </div>
+    <form method="post" class="space-y-4">
+        {% csrf_token %}
+        {% for field in form %}
+        <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">{{ field.label }}</label>
+            {{ field }}
+            {% for err in field.errors %}<p class="mt-1 text-xs text-red-600">{{ err }}</p>{% endfor %}
+        </div>
+        {% endfor %}
+        <button type="submit" class="btn-brand rounded-lg px-5 py-2.5 text-xs font-semibold">Activate MFA</button>
+    </form>
+</div>
+{% endblock %}

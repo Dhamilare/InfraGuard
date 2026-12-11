@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Continue with {{ provider.name }} — InfraGuard{% endblock %}
+{% block body %}
+<div class="min-h-screen flex items-center justify-center px-4 bg-slate-50">
+    <div class="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-lg">
+        <div class="h-11 w-11 mx-auto mb-4 rounded-xl bg-gradient-to-br from-blue-700 to-teal-600 text-white font-bold flex items-center justify-center">IG</div>
+        <h1 class="text-lg font-bold text-slate-900 mb-2">Continue with {{ provider.name }}</h1>
+        <p class="text-xs text-slate-500 mb-6">Authenticate securely into InfraGuard using your {{ provider.name }} identity.</p>
+        <form method="post">
+            {% csrf_token %}
+            <button type="submit" class="w-full rounded-lg bg-blue-700 py-2.5 text-sm font-semibold text-white">Continue</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

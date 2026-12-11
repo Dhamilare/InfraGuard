@@ -1,0 +1,112 @@
+{% extends "app_base.html" %}
+{% block title %}Team & MSP Access — {{ organization.name }}{% endblock %}
+{% block topbar_title %}Team & Role-Based Access{% endblock %}
+{% block content %}
+<div class="mb-6">
+    <h1 class="text-xl font-bold text-slate-900">Team Members &amp; Invitations</h1>
+    <p class="text-xs text-slate-500 mt-1">Manage workspace roles and MSP technician customer assignments.</p>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-6">
+    <div class="lg:col-span-8 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+        <h3 class="text-sm font-bold text-slate-900 mb-3">Active Members</h3>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+                <thead class="bg-slate-50 text-slate-500 uppercase text-[11px] border-b border-slate-200">
+                    <tr><th class="px-3 py-2.5">Name</th><th class="px-3 py-2.5">Email</th><th class="px-3 py-2.5">Role</th><th class="px-3 py-2.5">Joined</th></tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    {% for m in memberships %}
+                    <tr class="hover:bg-slate-50/70">
+                        <td class="px-3 py-3 font-semibold text-slate-900">{{ m.user.full_name }}</td>
+                        <td class="px-3 py-3 text-slate-600">{{ m.user.email }}</td>
+                        <td class="px-3 py-3"><span class="rounded-full bg-blue-50 px-2.5 py-0.5 font-bold text-blue-700">{{ m.get_role_display }}</span></td>
+                        <td class="px-3 py-3 text-slate-500">{{ m.joined_at|date:"d M Y" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="4" class="px-3 py-4 text-slate-400">No active members found.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="lg:col-span-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+        <h3 class="text-sm font-bold text-slate-900 mb-3">Invite Member</h3>
+        <form method="post" class="space-y-3">
+            {% csrf_token %}
+            {% for field in invite_form %}
+            <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">{{ field.label }}</label>
+                {{ field }}
+            </div>
+            {% endfor %}
+            <button type="submit" name="send_invite" class="btn-brand w-full rounded-lg py-2.5 text-xs font-semibold">Send Invitation Email</button>
+        </form>
+    </div>
+</div>
+
+{% if organization.org_type == 'MSP' and assign_form %}
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+    <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+        <h3 class="text-sm font-bold text-slate-900 mb-1">Assign MSP Technician to Customer</h3>
+        <p class="text-xs text-slate-500 mb-4">Technicians can access only customer workspaces assigned here.</p>
+        <form method="post" class="space-y-3">
+            {% csrf_token %}
+            {% for field in assign_form %}
+            <div><label class="block text-xs font-semibold text-slate-700 mb-1">{{ field.label }}</label>{{ field }}</div>
+            {% endfor %}
+            <button type="submit" name="assign_tech" class="btn-brand rounded-lg px-5 py-2 text-xs font-semibold">Grant Customer Access</button>
+        </form>
+    </div>
+    <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+        <h3 class="text-sm font-bold text-slate-900 mb-3">Active Technician Assignments</h3>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+                <thead class="bg-slate-50 text-slate-500 uppercase text-[11px] border-b border-slate-200">
+                    <tr><th class="px-3 py-2">Technician</th><th class="px-3 py-2">Customer</th><th class="px-3 py-2">Granted</th></tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    {% for a in tech_assignments %}
+                    <tr><td class="px-3 py-2.5">{{ a.technician.email }}</td><td class="px-3 py-2.5 font-semibold">{{ a.customer_organization.name }}</td><td class="px-3 py-2.5 text-slate-500">{{ a.created_at|date:"d M Y" }}</td></tr>
+                    {% empty %}
+                    <tr><td colspan="3" class="px-3 py-4 text-slate-400">No assignments yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+    <h3 class="text-sm font-bold text-slate-900 mb-3">Sent Invitations</h3>
+    <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs">
+            <thead class="bg-slate-50 text-slate-500 uppercase text-[11px] border-b border-slate-200">
+                <tr><th class="px-3 py-2">Email</th><th class="px-3 py-2">Role</th><th class="px-3 py-2">Status</th><th class="px-3 py-2">Expires</th><th class="px-3 py-2">Action</th></tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+                {% for inv in invitations %}
+                <tr>
+                    <td class="px-3 py-2.5">{{ inv.email }}</td>
+                    <td class="px-3 py-2.5">{{ inv.get_role_display }}</td>
+                    <td class="px-3 py-2.5"><span class="rounded-full bg-slate-100 px-2.5 py-0.5 font-semibold text-slate-700">{{ inv.get_status_display }}</span></td>
+                    <td class="px-3 py-2.5 text-slate-500">{{ inv.expires_at|date:"d M Y H:i" }}</td>
+                    <td class="px-3 py-2.5">
+                        {% if inv.status == 'PENDING' %}
+                        <form method="post" action="{% url 'revoke_invitation' inv.id %}">
+                            {% csrf_token %}
+                            <button type="submit" class="text-xs font-semibold text-red-600 hover:underline">Revoke</button>
+                        </form>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5" class="px-3 py-4 text-slate-400">No invitations sent yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

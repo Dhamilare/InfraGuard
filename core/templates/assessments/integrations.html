@@ -1,0 +1,123 @@
+{% extends "app_base.html" %}
+{% block title %}Assessments & Integrations — {{ organization.name }}{% endblock %}
+{% block topbar_title %}Microsoft 365 & Active Directory Assessment Engine{% endblock %}
+{% block content %}
+<div class="mb-6">
+    <h1 class="text-xl font-bold text-slate-900">Assessment Connectors</h1>
+    <p class="text-xs text-slate-500 mt-1">Read-only Microsoft Graph API sync and PowerShell Windows/AD collector.</p>
+</div>
+
+{% if new_raw_token %}
+<div class="mb-6 rounded-2xl border border-amber-300 bg-amber-50 p-5">
+    <div class="text-xs font-bold text-amber-900 mb-2">Copy Your New Agent Token Now (Shown Once)</div>
+    <pre id="newTokenVal" class="rounded-lg border border-amber-200 bg-white p-3 font-mono text-xs text-slate-900 overflow-x-auto">{{ new_raw_token }}</pre>
+    <button type="button" onclick="copyCodeBlock(this, 'newTokenVal')" class="mt-2.5 rounded-lg border border-amber-300 bg-white px-3 py-1.5 text-xs font-semibold text-amber-900">Copy Token</button>
+</div>
+{% endif %}
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+    <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <h3 class="text-sm font-bold text-slate-900">Microsoft 365 Read-Only Graph API</h3>
+            {% if m365_conn %}
+                <a href="{% url 'run_m365_assessment' %}" class="btn-brand rounded-lg px-3.5 py-1.5 text-xs font-semibold">Run M365 Scan Now</a>
+            {% endif %}
+        </div>
+
+        {% if m365_conn %}
+        <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 mb-4">
+            <div class="flex items-center justify-between text-xs mb-2">
+                <span>MFA Coverage: <strong>{{ m365_conn.mfa_coverage_percent }}%</strong> ({{ m365_conn.mfa_enabled_users }}/{{ m365_conn.total_users }})</span>
+                <span class="rounded-full bg-white border border-slate-200 px-2.5 py-0.5 font-semibold text-slate-600">{{ m365_conn.last_sync_status }}</span>
+            </div>
+            <div class="h-2 rounded-full bg-slate-200 overflow-hidden"><div class="h-full bg-blue-600 rounded-full" style="width: {{ m365_conn.mfa_coverage_percent }}%;"></div></div>
+        </div>
+        {% endif %}
+
+        <form method="post" class="space-y-3">
+            {% csrf_token %}
+            {% for field in m365_form %}
+            <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">{{ field.label }}</label>
+                {{ field }}
+                {% if field.help_text %}<p class="mt-1 text-[11px] text-slate-400">{{ field.help_text }}</p>{% endif %}
+            </div>
+            {% endfor %}
+            <button type="submit" name="save_m365" class="btn-brand rounded-lg px-5 py-2 text-xs font-semibold">Save Encrypted M365 Config</button>
+        </form>
+    </div>
+
+    <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+        <h3 class="text-sm font-bold text-slate-900 mb-3">Windows Server / AD Collector Tokens</h3>
+        <form method="post" class="flex flex-col sm:flex-row gap-2.5 mb-4">
+            {% csrf_token %}
+            <div class="flex-1">{{ token_form.name }}</div>
+            <button type="submit" name="create_token" class="btn-brand rounded-lg px-4 py-2 text-xs font-semibold whitespace-nowrap">Generate Token</button>
+        </form>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+                <thead class="bg-slate-50 text-slate-500 uppercase text-[11px] border-b border-slate-200">
+                    <tr><th class="px-3 py-2">Collector</th><th class="px-3 py-2">Prefix</th><th class="px-3 py-2">Status</th><th class="px-3 py-2">Action</th></tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    {% for t in tokens %}
+                    <tr>
+                        <td class="px-3 py-2.5 font-semibold">{{ t.name }}</td>
+                        <td class="px-3 py-2.5 font-mono text-slate-500">{{ t.token_prefix }}...</td>
+                        <td class="px-3 py-2.5"><span class="rounded-full px-2.5 py-0.5 font-bold {% if t.is_active %}bg-emerald-50 text-emerald-700{% else %}bg-slate-100 text-slate-500{% endif %}">{% if t.is_active %}Active{% else %}Revoked{% endif %}</span></td>
+                        <td class="px-3 py-2.5">
+                            {% if t.is_active %}
+                            <form method="post" action="{% url 'revoke_agent_token' t.id %}">{% csrf_token %}<button type="submit" class="text-xs font-semibold text-red-600 hover:underline">Revoke</button></form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="4" class="px-3 py-4 text-slate-400">No tokens created yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div>
+            <h3 class="text-sm font-bold text-slate-900">Read-Only PowerShell Windows &amp; AD Collector</h3>
+            <p class="text-xs text-slate-500">Run on any Domain Controller or Windows Server. Zero domain admin passwords stored.</p>
+        </div>
+        <button type="button" onclick="copyCodeBlock(this, 'psCollectorScript')" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">Copy Script</button>
+    </div>
+<pre id="psCollectorScript" class="rounded-xl border border-slate-200 border-l-4 border-l-blue-700 bg-slate-50 p-4 font-mono text-xs text-slate-800 overflow-x-auto">$InfraGuardUrl = "{{ request.scheme }}://{{ request.get_host }}{% url 'api_ingest_windows_ad' %}"
+$AgentToken = "PASTE_YOUR_INFRAGUARD_TOKEN_HERE"
+
+$os = Get-CimInstance Win32_OperatingSystem
+$cs = Get-CimInstance Win32_ComputerSystem
+$isDC = ($cs.DomainRole -ge 4)
+$repHealthy = $true; $failedPartners = @(); $daCount = 0
+
+if ($isDC -and (Get-Command Get-ADReplicationFailure -ErrorAction SilentlyContinue)) {
+    $repErrs = Get-ADReplicationFailure -Target $env:COMPUTERNAME -ErrorAction SilentlyContinue
+    if ($repErrs) { $repHealthy = $false; $failedPartners = @($repErrs | ForEach-Object { [string]$_.Partner }) }
+    $daCount = (Get-ADGroupMember -Identity "Domain Admins" -ErrorAction SilentlyContinue | Measure-Object).Count
+}
+
+$pendingUpdates = 0
+try {
+    $searcher = (New-Object -ComObject Microsoft.Update.Session).CreateUpdateSearcher()
+    $pendingUpdates = ($searcher.Search("IsInstalled=0 and Type='Software'").Updates | Measure-Object).Count
+} catch {}
+
+$defenderOn = $true
+try { $defenderOn = (Get-MpComputerStatus).RealTimeProtectionEnabled } catch {}
+
+$payload = @{
+    hostname = $env:COMPUTERNAME; fqdn = "$($env:COMPUTERNAME).$($cs.Domain)"
+    os_name = $os.Caption; os_version = $os.Version; is_domain_controller = $isDC
+    ad_replication_healthy = $repHealthy; failed_dc_partners = $failedPartners
+    domain_admins_count = $daCount; pending_windows_updates = $pendingUpdates; defender_enabled = $defenderOn
+} | ConvertTo-Json
+
+Invoke-RestMethod -Uri $InfraGuardUrl -Method Post -Headers @{ "X-InfraGuard-Token" = $AgentToken } -ContentType "application/json" -Body $payload</pre>
+</div>
+{% endblock %}

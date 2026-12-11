@@ -1,0 +1,162 @@
+{% extends "app_base.html" %}
+{% block title %}Executive Dashboard — {{ organization.name }}{% endblock %}
+{% block topbar_title %}Executive IT Resilience Dashboard{% endblock %}
+{% block content %}
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+    <div>
+        <h1 class="text-xl sm:text-2xl font-bold text-slate-900">{{ organization.name }} — Resilience Overview</h1>
+        <p class="text-xs text-slate-500 mt-1">Real-time posture across infrastructure, identity security, backups, and compliance.</p>
+    </div>
+    <div class="flex flex-wrap gap-2.5">
+        <a href="{% url 'assessment_integrations' %}" class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">Run Assessments</a>
+        <form method="post" action="{% url 'reports_center' %}">
+            {% csrf_token %}
+            <button type="submit" class="btn-brand rounded-lg px-4 py-2 text-xs font-semibold shadow-sm">Export PDF Report</button>
+        </form>
+    </div>
+</div>
+
+<!-- KPI Row -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+    <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs hover:shadow-md transition">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">IT Health Score</div>
+        <div class="mt-1.5 text-3xl font-extrabold {% if health_score >= 80 %}text-emerald-600{% elif health_score >= 55 %}text-amber-600{% else %}text-red-600{% endif %}">
+            {{ health_score }}%
+        </div>
+        <div class="mt-3 h-2 w-full rounded-full bg-slate-100 overflow-hidden">
+            <div class="h-full rounded-full transition-all duration-700" style="width: {{ health_score }}%; background: linear-gradient(90deg, var(--ig-primary), var(--ig-accent));"></div>
+        </div>
+    </div>
+
+    <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs hover:shadow-md transition">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Open Findings</div>
+        <div class="mt-1.5 text-3xl font-extrabold text-slate-900">{{ open_findings_count }}</div>
+        <div class="mt-2 text-xs font-medium text-slate-500">
+            <span class="text-red-600 font-bold">{{ critical_count }} Critical</span> ·
+            <span class="text-orange-600 font-bold">{{ high_count }} High</span>
+        </div>
+    </div>
+
+    <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs hover:shadow-md transition">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Tracked Assets</div>
+        <div class="mt-1.5 text-3xl font-extrabold text-slate-900">{{ asset_count }}</div>
+        <div class="mt-2 text-xs text-slate-500">Servers, DCs, Cloud &amp; Network</div>
+    </div>
+
+    <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs hover:shadow-md transition">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Compliance Progress</div>
+        <div class="mt-1.5 text-3xl font-extrabold text-slate-900">{{ compliance_percent }}%</div>
+        <div class="mt-3 h-2 w-full rounded-full bg-slate-100 overflow-hidden">
+            <div class="h-full rounded-full bg-teal-600" style="width: {{ compliance_percent }}%;"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-5 mb-6">
+    <div class="lg:col-span-7 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+        <h3 class="text-sm font-bold text-slate-900 mb-4">Health Score Trend</h3>
+        <canvas id="scoreTrendChart" height="120"></canvas>
+    </div>
+    <div class="lg:col-span-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+        <h3 class="text-sm font-bold text-slate-900 mb-4">Open Findings by Severity</h3>
+        <div class="max-w-[260px] mx-auto"><canvas id="severityChart" height="180"></canvas></div>
+    </div>
+</div>
+
+<!-- Findings & Watchlists -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+    <div class="lg:col-span-8 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="text-sm font-bold text-slate-900">Priority Open Findings</h3>
+            <a href="{% url 'findings_register' %}" class="text-xs font-semibold text-blue-700 hover:underline">View All →</a>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+                <thead class="bg-slate-50 text-slate-500 uppercase text-[11px] border-b border-slate-200">
+                    <tr><th class="px-3 py-2.5">Finding</th><th class="px-3 py-2.5">Category</th><th class="px-3 py-2.5">Severity</th><th class="px-3 py-2.5">Action</th></tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    {% for f in recent_findings %}
+                    <tr class="hover:bg-slate-50">
+                        <td class="px-3 py-3 font-semibold text-slate-900">{{ f.title }}</td>
+                        <td class="px-3 py-3 text-slate-600">{{ f.get_category_display }}</td>
+                        <td class="px-3 py-3">
+                            <span class="rounded-full px-2.5 py-0.5 text-[11px] font-bold
+                                {% if f.severity == 'CRITICAL' %}bg-red-50 text-red-700
+                                {% elif f.severity == 'HIGH' %}bg-orange-50 text-orange-700
+                                {% elif f.severity == 'MEDIUM' %}bg-amber-50 text-amber-700
+                                {% else %}bg-sky-50 text-sky-700{% endif %}">{{ f.severity }}</span>
+                        </td>
+                        <td class="px-3 py-3"><a href="{% url 'finding_detail' f.id %}" class="rounded-lg border border-slate-300 px-2.5 py-1 font-semibold text-slate-700 hover:bg-slate-100">Remediate</a></td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="4" class="px-3 py-5 text-emerald-700 font-semibold">All clear — no open findings detected!</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="lg:col-span-4 space-y-5">
+        <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+            <h3 class="text-sm font-bold text-slate-900 mb-3">SSL / Domain Alerts</h3>
+            {% for cert in expiring_certs %}
+            <div class="flex items-center justify-between py-2 border-b border-slate-100 last:border-0 text-xs">
+                <span class="font-medium text-slate-800 truncate">{{ cert.domain_name }}</span>
+                <span class="rounded-full bg-amber-50 px-2.5 py-0.5 font-bold text-amber-700">{{ cert.get_status_display }}</span>
+            </div>
+            {% empty %}
+            <p class="text-xs text-slate-400">No expiring SSL certificates flagged.</p>
+            {% endfor %}
+        </div>
+
+        <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+            <h3 class="text-sm font-bold text-slate-900 mb-3">Backup &amp; DR Watch</h3>
+            {% for b in backup_issues %}
+            <div class="flex items-center justify-between py-2 border-b border-slate-100 last:border-0 text-xs">
+                <span class="font-medium text-slate-800 truncate">{{ b.workload_name }}</span>
+                <span class="rounded-full bg-red-50 px-2.5 py-0.5 font-bold text-red-700">{{ b.get_status_display }}</span>
+            </div>
+            {% empty %}
+            <p class="text-xs text-slate-400">All registered backups report healthy.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+fetch("{% url 'dashboard_charts_data' %}")
+    .then(r => r.json())
+    .then(data => {
+        const sev = data.severity_breakdown;
+        new Chart(document.getElementById("severityChart"), {
+            type: "doughnut",
+            data: {
+                labels: ["Critical", "High", "Medium", "Low"],
+                datasets: [{ data: [sev.CRITICAL || 0, sev.HIGH || 0, sev.MEDIUM || 0, sev.LOW || 0], backgroundColor: ["#DC2626", "#EA580C", "#D97706", "#0284C7"], borderWidth: 0 }]
+            },
+            options: { plugins: { legend: { position: "bottom" } }, cutout: "66%" }
+        });
+        const labels = data.score_trend.map(x => x.date);
+        const scores = data.score_trend.map(x => x.score);
+        new Chart(document.getElementById("scoreTrendChart"), {
+            type: "line",
+            data: {
+                labels: labels.length ? labels : ["Current"],
+                datasets: [{
+                    label: "IT Health Score %",
+                    data: scores.length ? scores : [{{ health_score }}],
+                    borderColor: getComputedStyle(document.documentElement).getPropertyValue('--ig-primary').trim() || '#1D4ED8',
+                    backgroundColor: "rgba(29, 78, 216, 0.08)",
+                    fill: true,
+                    tension: 0.35
+                }]
+            },
+            options: { scales: { y: { min: 0, max: 100 } }, plugins: { legend: { display: false } } }
+        });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "app_base.html" %}
+{% block title %}Recovery Codes — InfraGuard{% endblock %}
+{% block topbar_title %}MFA Recovery Codes{% endblock %}
+{% block content %}
+<div class="max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
+    <h2 class="text-base font-bold text-slate-900 mb-2">Backup Recovery Codes</h2>
+    <p class="text-xs text-slate-500 mb-4">Save these one-time codes offline in a secure location.</p>
+    <pre class="rounded-xl border border-slate-200 bg-slate-50 p-4 font-mono text-xs text-slate-800 mb-4">{% for code in unused_codes %}{{ code }}
+{% endfor %}</pre>
+    <a href="{% url 'mfa_index' %}" class="rounded-lg border border-slate-300 px-4 py-2 text-xs font-semibold text-slate-700">Back to MFA</a>
+</div>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Sign Out — InfraGuard{% endblock %}
+{% block body %}
+<div class="min-h-screen flex items-center justify-center px-4 bg-slate-50">
+    <div class="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-7 text-center shadow-lg">
+        <h1 class="text-lg font-bold text-slate-900 mb-2">Sign out of InfraGuard?</h1>
+        <p class="text-xs text-slate-500 mb-6">You can sign back in anytime using Email, Microsoft 365, or Google.</p>
+        <form method="post" action="{% url 'account_logout' %}" class="grid grid-cols-2 gap-3">
+            {% csrf_token %}
+            <a href="{% url 'dashboard' %}" class="rounded-lg border border-slate-300 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">Cancel</a>
+            <button type="submit" class="rounded-lg bg-blue-700 py-2 text-xs font-semibold text-white hover:bg-blue-800">Sign Out</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

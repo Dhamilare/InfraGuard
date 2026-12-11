@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="ig-shell">
+    <aside class="ig-sidebar" id="igSidebar">
+        <div class="ig-sidebar-brand">
+            {% if active_org and active_org.logo %}
+                <img src="{{ active_org.logo.url }}" alt="{{ active_org.name }}" class="ig-org-logo">
+            {% else %}
+                <div class="ig-brand-mark">IG</div>
+            {% endif %}
+            <div style="min-width: 0;">
+                <div style="font-weight: 700; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                    {{ active_org.name|default:"InfraGuard" }}
+                </div>
+                <div style="font-size: 11px; color: var(--ig-text-subtle);">
+                    {% if active_org %}{{ active_org.get_org_type_display }}{% else %}IT Assurance{% endif %}
+                </div>
+            </div>
+        </div>
+
+        <nav class="ig-nav">
+            <div class="ig-nav-section">Resilience Hub</div>
+            <a href="{% url 'dashboard' %}" class="ig-nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+                <span>Executive Dashboard</span>
+            </a>
+            <a href="{% url 'asset_inventory' %}" class="ig-nav-link {% if request.resolver_match.url_name == 'asset_inventory' %}active{% endif %}">
+                <span>Infrastructure & SSL</span>
+            </a>
+            <a href="{% url 'assessment_integrations' %}" class="ig-nav-link {% if request.resolver_match.url_name == 'assessment_integrations' %}active{% endif %}">
+                <span>M365 & AD Assessments</span>
+            </a>
+
+            <div class="ig-nav-section">Assurance & Governance</div>
+            <a href="{% url 'findings_register' %}" class="ig-nav-link {% if 'finding' in request.resolver_match.url_name %}active{% endif %}">
+                <span>Findings & Remediation</span>
+            </a>
+            <a href="{% url 'backup_and_dr' %}" class="ig-nav-link {% if request.resolver_match.url_name == 'backup_and_dr' %}active{% endif %}">
+                <span>Backup & Disaster Recovery</span>
+            </a>
+            <a href="{% url 'compliance_register' %}" class="ig-nav-link {% if request.resolver_match.url_name == 'compliance_register' %}active{% endif %}">
+                <span>Compliance & Audit</span>
+            </a>
+            <a href="{% url 'reports_center' %}" class="ig-nav-link {% if request.resolver_match.url_name == 'reports_center' %}active{% endif %}">
+                <span>Reports & PDF Export</span>
+            </a>
+
+            <div class="ig-nav-section">Workspace</div>
+            <a href="{% url 'organization_settings' %}" class="ig-nav-link {% if request.resolver_match.url_name == 'organization_settings' %}active{% endif %}">
+                <span>Branding & Settings</span>
+            </a>
+            <a href="{% url 'team_management' %}" class="ig-nav-link {% if request.resolver_match.url_name == 'team_management' %}active{% endif %}">
+                <span>Team & MSP Access</span>
+            </a>
+            <a href="{% url 'organization_onboarding' %}" class="ig-nav-link {% if request.resolver_match.url_name == 'organization_onboarding' %}active{% endif %}">
+                <span>+ New Organization</span>
+            </a>
+
+            <div class="ig-nav-section">Account Security</div>
+            <a href="{% url 'mfa_index' %}" class="ig-nav-link {% if 'mfa' in request.resolver_match.url_name %}active{% endif %}">
+                <span>Two-Factor Auth (MFA)</span>
+            </a>
+            <a href="{% url 'account_change_password' %}" class="ig-nav-link {% if request.resolver_match.url_name == 'account_change_password' %}active{% endif %}">
+                <span>Change Password</span>
+            </a>
+        </nav>
+
+        <div style="padding: 14px 16px; border-top: 1px solid var(--ig-border); font-size: 12px;">
+            <div style="font-weight: 600;">{{ request.user.full_name }}</div>
+            <div style="color: var(--ig-text-subtle); margin-bottom: 8px;">{{ request.user.email }}</div>
+            <form method="post" action="{% url 'account_logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="ig-btn ig-btn-secondary ig-btn-sm ig-btn-block">Sign Out</button>
+            </form>
+        </div>
+    </aside>
+
+    <div class="ig-main">
+        <header class="ig-topbar">
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <button type="button" class="ig-btn ig-btn-secondary ig-btn-sm ig-mobile-toggle" onclick="document.getElementById('igSidebar').classList.toggle('open')">
+                    Menu
+                </button>
+                <span style="font-weight: 600; color: var(--ig-text-muted);">
+                    {% block topbar_title %}InfraGuard Platform{% endblock %}
+                </span>
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 12px;">
+                {% if accessible_orgs %}
+                <div class="ig-dropdown" id="orgSwitcher">
+                    <button type="button" class="ig-btn ig-btn-secondary ig-btn-sm" onclick="document.getElementById('orgSwitcher').classList.toggle('open')">
+                        <span>Workspace: <strong>{{ active_org.name }}</strong></span>
+                        <span>▾</span>
+                    </button>
+                    <div class="ig-dropdown-menu">
+                        <div style="padding: 6px 10px; font-size: 11px; font-weight: 700; color: var(--ig-text-subtle); text-transform: uppercase;">
+                            Switch Organization
+                        </div>
+                        {% for org_item in accessible_orgs %}
+                        <a href="{% url 'switch_organization' org_item.id %}" class="ig-dropdown-item">
+                            <span>{{ org_item.name }}</span>
+                            {% if active_org and org_item.id == active_org.id %}
+                                <span class="ig-badge ig-badge-healthy">Active</span>
+                            {% elif org_item.parent_msp_id %}
+                                <span class="ig-badge ig-badge-neutral">Client</span>
+                            {% endif %}
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+                {% if active_org_role %}
+                <span class="ig-badge ig-badge-low">{{ active_org_role }}</span>
+                {% endif %}
+            </div>
+        </header>
+
+        <main class="ig-content">
+            {% if messages %}
+                {% for message in messages %}
+                <div class="ig-alert ig-alert-{% if message.tags == 'error' %}error{% elif message.tags == 'success' %}success{% elif message.tags == 'warning' %}warning{% else %}info{% endif %}">
+                    <span>{{ message }}</span>
+                    <button type="button" onclick="this.parentElement.remove()" style="background:none;border:none;cursor:pointer;font-weight:700;">✕</button>
+                </div>
+                {% endfor %}
+            {% endif %}
+
+            <div class="ig-animate-in">
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+    </div>
+</div>
+{% endblock %}

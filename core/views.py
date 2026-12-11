@@ -69,6 +69,84 @@ from .services import (
 )
 
 
+### Helpers
+
+@login_required
+@require_org_access(allowed_roles=WRITE_ROLES)
+def asset_delete(request, asset_id):
+    if request.method == "POST":
+        asset = get_object_or_404(InfrastructureAsset, pk=asset_id, organization=request.active_org)
+        name = asset.name
+        asset.delete()
+        messages.info(request, f"Removed asset '{name}'.")
+    return redirect("asset_inventory")
+
+
+@login_required
+@require_org_access(allowed_roles=ADMIN_ROLES)
+def revoke_agent_token(request, token_id):
+    if request.method == "POST":
+        token = get_object_or_404(AssessmentAgentToken, pk=token_id, organization=request.active_org)
+        token.is_active = False
+        token.save(update_fields=["is_active"])
+        messages.info(request, f"Revoked collector token '{token.name}'.")
+    return redirect("assessment_integrations")
+
+
+@login_required
+@require_org_access(allowed_roles=ADMIN_ROLES)
+def revoke_invitation(request, invite_id):
+    if request.method == "POST":
+        inv = get_object_or_404(OrganizationInvitation, pk=invite_id, organization=request.active_org)
+        inv.status = OrganizationInvitation.Status.REVOKED
+        inv.save(update_fields=["status"])
+        messages.info(request, f"Revoked invitation for {inv.email}.")
+    return redirect("team_management")
+
+
+@login_required
+@require_org_access(allowed_roles=WRITE_ROLES)
+def seed_ndpa_baseline(request):
+    """Seeds standard NDPA 2023 / GAID 2025 IT resilience controls for Nigerian organizations."""
+    if request.method == "POST":
+        baseline = [
+            ("NDPA-GOV-01", "Data Protection Officer (DPO) & Governance Charter", "Designate DPO/technical owner and document data processing inventory."),
+            ("NDPA-CAR-02", "Annual Compliance Audit Return (CAR) Readiness", "Maintain audit evidence for annual NDPC Compliance Audit Return filing."),
+            ("NDPA-IAM-03", "MFA & Privileged Access Enforcement", "Enforce MFA on all Microsoft 365, VPN, and administrative accounts."),
+            ("NDPA-ENC-04", "Encryption at Rest & TLS/SSL Hygiene", "Ensure endpoint BitLocker, database encryption, and valid HTTPS certificates."),
+            ("NDPA-BCP-05", "Immutable Backups & Periodic Restore Drills", "Maintain offline/immutable backups and test restoration quarterly."),
+            ("NDPA-INC-06", "72-Hour Data Breach Detection & Response Plan", "Document incident escalation workflow aligned with NDPA 72-hour notification rules."),
+            ("NDPA-VND-07", "Third-Party Processor & DPA Register", "Record cloud/MSP vendors processing personal data with signed DPAs."),
+            ("NDPA-PAT-08", "OS & Endpoint Vulnerability Patching", "Patch critical Windows Server, AD, and endpoint vulnerabilities within 14 days."),
+        ]
+        created_count = 0
+        for code, title, summary in baseline:
+            _, created = ComplianceControl.objects.get_or_create(
+                organization=request.active_org,
+                framework=ComplianceControl.Framework.NDPA,
+                control_code=code,
+                defaults={"title": title, "requirement_summary": summary},
+            )
+            if created:
+                created_count += 1
+        messages.success(request, f"Loaded {created_count} NDPA / GAID baseline control(s).")
+    return redirect("compliance_register")
+
+
+@login_required
+@require_org_access(allowed_roles=WRITE_ROLES)
+def update_compliance_status(request, control_id):
+    if request.method == "POST":
+        ctrl = get_object_or_404(ComplianceControl, pk=control_id, organization=request.active_org)
+        new_status = request.POST.get("status")
+        if new_status in dict(ComplianceControl.ControlStatus.choices):
+            ctrl.status = new_status
+            ctrl.save(update_fields=["status", "updated_at"])
+            messages.success(request, f"{ctrl.control_code} updated to {ctrl.get_status_display()}.")
+    return redirect("compliance_register")
+
+
+
 # ------------------------------------------------------------------
 # Custom Auth & Password Reset Views (No Django defaults)
 # ------------------------------------------------------------------

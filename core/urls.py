@@ -47,4 +47,10 @@ urlpatterns = [
     # DRF + Agent Ingestion APIs
     path("api/v1/", include(router.urls)),
     path("api/v1/ingest/windows-ad/", api_views.WindowsADAgentIngestAPIView.as_view(), name="api_ingest_windows_ad"),
+
+    path("infrastructure/asset/<uuid:asset_id>/delete/", views.asset_delete, name="asset_delete"),
+    path("assessments/token/<uuid:token_id>/revoke/", views.revoke_agent_token, name="revoke_agent_token"),
+    path("organizations/invitations/<uuid:invite_id>/revoke/", views.revoke_invitation, name="revoke_invitation"),
+    path("compliance/seed-ndpa/", views.seed_ndpa_baseline, name="seed_ndpa_baseline"),
+    path("compliance/<uuid:control_id>/status/", views.update_compliance_status, name="update_compliance_status"),
 ]

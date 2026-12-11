@@ -1,0 +1,257 @@
+{% extends "base.html" %}
+{% block title %}InfraGuard — Enterprise IT Resilience & Compliance Assurance{% endblock %}
+{% block body %}
+<div class="min-h-screen bg-white text-slate-900">
+    <!-- Top Navigation -->
+    <header class="sticky top-0 z-40 border-b border-slate-200/80 bg-white/85 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <a href="{% url 'landing' %}" class="flex items-center gap-2.5">
+                <div class="h-9 w-9 rounded-xl bg-gradient-to-br from-blue-700 to-teal-600 text-white font-bold flex items-center justify-center shadow-sm">IG</div>
+                <div>
+                    <span class="text-base font-extrabold tracking-tight text-slate-900">InfraGuard</span>
+                    <span class="hidden sm:inline-block ml-1.5 rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-600">Assurance</span>
+                </div>
+            </a>
+
+            <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600">
+                <a href="#platform" class="hover:text-slate-900 transition">Platform Preview</a>
+                <a href="#modules" class="hover:text-slate-900 transition">8 Core Modules</a>
+                <a href="#remediation" class="hover:text-slate-900 transition">Actionable Remediation</a>
+                <a href="#msp" class="hover:text-slate-900 transition">For MSPs &amp; IT Teams</a>
+            </nav>
+
+            <div class="hidden sm:flex items-center gap-2.5">
+                <a href="{% url 'account_login' %}" class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">Sign In</a>
+                <a href="{% url 'account_signup' %}" class="rounded-lg bg-blue-700 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-blue-800 transition">Launch Workspace</a>
+            </div>
+
+            <button type="button" onclick="document.getElementById('mobileLandingNav').classList.toggle('hidden')"
+                    class="sm:hidden p-2 rounded-lg border border-slate-200 text-slate-700">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+            </button>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div id="mobileLandingNav" class="hidden sm:hidden border-t border-slate-200 bg-white px-4 py-4 space-y-3">
+            <a href="#platform" class="block text-sm font-medium text-slate-700">Platform Preview</a>
+            <a href="#modules" class="block text-sm font-medium text-slate-700">8 Core Modules</a>
+            <a href="#remediation" class="block text-sm font-medium text-slate-700">Remediation Engine</a>
+            <div class="pt-2 flex flex-col gap-2">
+                <a href="{% url 'account_login' %}" class="w-full text-center rounded-lg border border-slate-300 py-2 text-sm font-semibold text-slate-700">Sign In</a>
+                <a href="{% url 'account_signup' %}" class="w-full text-center rounded-lg bg-blue-700 py-2 text-sm font-semibold text-white">Launch Workspace</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section id="platform" class="relative overflow-hidden border-b border-slate-200/80 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-blue-50/80 via-white to-teal-50/40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-22">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                <div class="lg:col-span-6 animate-fade-up">
+                    <div class="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50/80 px-3.5 py-1 text-xs font-semibold text-blue-800 mb-5">
+                        <span class="h-2 w-2 rounded-full bg-blue-600 animate-pulse"></span>
+                        Continuous IT Resilience, Security Posture &amp; NDPA Assurance
+                    </div>
+                    <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-950 leading-[1.12]">
+                        Know your infrastructure.
+                        <span class="bg-gradient-to-r from-blue-700 to-teal-600 bg-clip-text text-transparent">Eliminate blind spots.</span>
+                    </h1>
+                    <p class="mt-5 text-base sm:text-[15px] text-slate-600 leading-relaxed max-w-xl">
+                        InfraGuard continuously assesses hybrid Active Directory, Microsoft 365, Azure resources, SSL expiry, and backup readiness—turning hidden risks into clear executive health scores and copy-ready PowerShell remediation workflows.
+                    </p>
+
+                    <div class="mt-8 flex flex-col sm:flex-row gap-3">
+                        <a href="{% url 'account_signup' %}"
+                           class="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-700 px-6 py-3 text-sm font-semibold text-white shadow-md shadow-blue-700/15 hover:bg-blue-800 transition">
+                            Create Organization Workspace
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+                        </a>
+                        <a href="{% url 'account_login' %}"
+                           class="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition">
+                            Sign In (M365 / Google / Email)
+                        </a>
+                    </div>
+
+                    <div class="mt-8 pt-6 border-t border-slate-200/80 grid grid-cols-2 sm:grid-cols-3 gap-4 text-xs text-slate-500 font-medium">
+                        <div class="flex items-center gap-2">
+                            <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                            Read-only Graph &amp; AD checks
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                            NDPA &amp; GAID 2025 ready
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                            Multi-tenant MSP isolation
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Enterprise Console Preview Card -->
+                <div class="lg:col-span-6 animate-fade-up">
+                    <div class="rounded-2xl border border-slate-200/90 bg-white shadow-2xl shadow-slate-200/70 overflow-hidden">
+                        <div class="bg-slate-50 border-b border-slate-200 px-4 py-3 flex items-center justify-between">
+                            <div class="flex items-center gap-1.5">
+                                <span class="w-2.5 h-2.5 rounded-full bg-slate-300"></span>
+                                <span class="w-2.5 h-2.5 rounded-full bg-slate-300"></span>
+                                <span class="w-2.5 h-2.5 rounded-full bg-slate-300"></span>
+                                <span class="ml-2 text-xs font-semibold text-slate-500">InfraGuard Executive Posture — Lagos HQ</span>
+                            </div>
+                            <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 border border-emerald-200">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span> Live Sync
+                            </span>
+                        </div>
+
+                        <div class="p-5 space-y-4">
+                            <div class="grid grid-cols-3 gap-3">
+                                <div class="rounded-xl border border-slate-200 bg-slate-50/60 p-3">
+                                    <div class="text-[11px] font-semibold uppercase text-slate-500">Health Score</div>
+                                    <div class="mt-1 text-2xl font-extrabold text-emerald-600">88%</div>
+                                    <div class="mt-1.5 h-1.5 w-full rounded-full bg-slate-200 overflow-hidden"><div class="h-full w-[88%] rounded-full bg-emerald-600"></div></div>
+                                </div>
+                                <div class="rounded-xl border border-slate-200 bg-slate-50/60 p-3">
+                                    <div class="text-[11px] font-semibold uppercase text-slate-500">M365 MFA</div>
+                                    <div class="mt-1 text-2xl font-extrabold text-blue-700">94%</div>
+                                    <div class="mt-1.5 text-[11px] text-slate-500">3 unprotected</div>
+                                </div>
+                                <div class="rounded-xl border border-slate-200 bg-slate-50/60 p-3">
+                                    <div class="text-[11px] font-semibold uppercase text-slate-500">NDPA Audit</div>
+                                    <div class="mt-1 text-2xl font-extrabold text-slate-900">12/14</div>
+                                    <div class="mt-1.5 text-[11px] text-teal-700 font-medium">Evidence locked</div>
+                                </div>
+                            </div>
+
+                            <div class="rounded-xl border border-slate-200 divide-y divide-slate-100 text-xs">
+                                <div class="px-3.5 py-2.5 flex items-center justify-between gap-2">
+                                    <span class="font-semibold text-slate-800">Active Directory Replication (LAG-DC01)</span>
+                                    <span class="rounded-full bg-emerald-50 px-2.5 py-0.5 font-bold text-emerald-700">Healthy</span>
+                                </div>
+                                <div class="px-3.5 py-2.5 flex items-center justify-between gap-2">
+                                    <span class="font-semibold text-slate-800">Privileged Accounts Audit (Domain Admins)</span>
+                                    <span class="rounded-full bg-amber-50 px-2.5 py-0.5 font-bold text-amber-700">Review (5)</span>
+                                </div>
+                                <div class="px-3.5 py-2.5 flex items-center justify-between gap-2">
+                                    <span class="font-semibold text-slate-800">ERP Backup Verification &amp; Restore Drill</span>
+                                    <span class="rounded-full bg-red-50 px-2.5 py-0.5 font-bold text-red-700">Action Required</span>
+                                </div>
+                            </div>
+
+                            <div class="rounded-xl border border-slate-200 bg-slate-50 p-3 font-mono text-[11px] text-slate-700">
+                                <div class="text-[10px] font-sans font-bold uppercase tracking-wider text-blue-700 mb-1">Recommended PowerShell Check</div>
+                                Get-ADGroupMember -Identity "Domain Admins" | Select-Object Name, SamAccountName
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 8 Core Modules Bento -->
+    <section id="modules" class="py-16 sm:py-20 bg-slate-50/70">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="max-w-2xl mb-10">
+                <span class="text-xs font-bold uppercase tracking-wider text-blue-700">Unified Architecture</span>
+                <h2 class="mt-2 text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-950">Eight focused assurance modules in one platform</h2>
+                <p class="mt-2 text-slate-600">Designed for organizations that want visibility, compliance evidence, and actionable engineering steps—without heavyweight RMM overhead.</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs hover:shadow-md hover:-translate-y-0.5 transition">
+                    <div class="w-9 h-9 rounded-lg bg-blue-50 text-blue-700 flex items-center justify-center font-bold mb-3">01</div>
+                    <h3 class="font-bold text-slate-900 mb-1.5">Executive Dashboard</h3>
+                    <p class="text-xs text-slate-600 leading-relaxed">Overall IT health score, severity breakdown, score trend charts, and critical alerts at a glance.</p>
+                </div>
+                <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs hover:shadow-md hover:-translate-y-0.5 transition">
+                    <div class="w-9 h-9 rounded-lg bg-blue-50 text-blue-700 flex items-center justify-center font-bold mb-3">02</div>
+                    <h3 class="font-bold text-slate-900 mb-1.5">Infrastructure &amp; SSL</h3>
+                    <p class="text-xs text-slate-600 leading-relaxed">Servers, Domain Controllers, network gear, EOL lifecycle tracking, and automated TLS/SSL expiry checks.</p>
+                </div>
+                <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs hover:shadow-md hover:-translate-y-0.5 transition">
+                    <div class="w-9 h-9 rounded-lg bg-blue-50 text-blue-700 flex items-center justify-center font-bold mb-3">03</div>
+                    <h3 class="font-bold text-slate-900 mb-1.5">Security Posture</h3>
+                    <p class="text-xs text-slate-600 leading-relaxed">Windows patching gaps, Defender status, excessive Domain Admins, and AD replication health checks.</p>
+                </div>
+                <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs hover:shadow-md hover:-translate-y-0.5 transition">
+                    <div class="w-9 h-9 rounded-lg bg-blue-50 text-blue-700 flex items-center justify-center font-bold mb-3">04</div>
+                    <h3 class="font-bold text-slate-900 mb-1.5">M365 &amp; Azure Checks</h3>
+                    <p class="text-xs text-slate-600 leading-relaxed">Least-privilege Microsoft Graph checks for tenant MFA coverage, unprotected users, and identity posture.</p>
+                </div>
+                <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs hover:shadow-md hover:-translate-y-0.5 transition">
+                    <div class="w-9 h-9 rounded-lg bg-teal-50 text-teal-700 flex items-center justify-center font-bold mb-3">05</div>
+                    <h3 class="font-bold text-slate-900 mb-1.5">Backup &amp; DR Drills</h3>
+                    <p class="text-xs text-slate-600 leading-relaxed">Track RPO/RTO targets, backup immutability, and log verified restoration test evidence.</p>
+                </div>
+                <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs hover:shadow-md hover:-translate-y-0.5 transition">
+                    <div class="w-9 h-9 rounded-lg bg-teal-50 text-teal-700 flex items-center justify-center font-bold mb-3">06</div>
+                    <h3 class="font-bold text-slate-900 mb-1.5">Compliance &amp; NDPA</h3>
+                    <p class="text-xs text-slate-600 leading-relaxed">Built-in NDPA / GAID 2025 baseline controls, CIS &amp; ISO alignment, and centralized audit proof.</p>
+                </div>
+                <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs hover:shadow-md hover:-translate-y-0.5 transition">
+                    <div class="w-9 h-9 rounded-lg bg-teal-50 text-teal-700 flex items-center justify-center font-bold mb-3">07</div>
+                    <h3 class="font-bold text-slate-900 mb-1.5">Findings &amp; Remediation</h3>
+                    <p class="text-xs text-slate-600 leading-relaxed">Assign owners, track SLAs, review impact statements, and run copy-paste PowerShell fixes.</p>
+                </div>
+                <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs hover:shadow-md hover:-translate-y-0.5 transition">
+                    <div class="w-9 h-9 rounded-lg bg-teal-50 text-teal-700 flex items-center justify-center font-bold mb-3">08</div>
+                    <h3 class="font-bold text-slate-900 mb-1.5">Executive PDF Reports</h3>
+                    <p class="text-xs text-slate-600 leading-relaxed">Export branded management summaries and technical remediation roadmaps in a single click.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Actionable Remediation Comparison -->
+    <section id="remediation" class="py-16 bg-white border-t border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+                <div class="lg:col-span-5">
+                    <span class="text-xs font-bold uppercase tracking-wider text-teal-700">Why InfraGuard Wins</span>
+                    <h2 class="mt-2 text-2xl sm:text-3xl font-extrabold text-slate-950">Beyond red alerts—real engineering workflows</h2>
+                    <p class="mt-3 text-slate-600 leading-relaxed">
+                        Most monitoring tools stop at saying something failed. InfraGuard translates every detection into business impact, structured verification steps, and copyable PowerShell commands.
+                    </p>
+                </div>
+                <div class="lg:col-span-7">
+                    <div class="rounded-2xl border border-slate-200 bg-slate-50/80 p-6 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="font-bold text-slate-900">Finding: Domain Controller Replication Failure</span>
+                            <span class="rounded-full bg-red-100 px-3 py-0.5 text-xs font-bold text-red-700">CRITICAL</span>
+                        </div>
+                        <div class="rounded-xl bg-white border border-slate-200 p-4 text-xs text-slate-700">
+                            <strong class="block text-slate-900 mb-1">Potential Impact</strong>
+                            Password changes, disabled user accounts, and Group Policy updates may not replicate consistently across branch domain controllers.
+                        </div>
+                        <div class="rounded-xl bg-white border border-slate-200 p-4 text-xs text-slate-700">
+                            <strong class="block text-slate-900 mb-1">Recommended Remediation Steps</strong>
+                            1. Check DNS SRV records &amp; resolution between DCs · 2. Verify RPC port 135 connectivity · 3. Run replication diagnostics · 4. Inspect Directory Service logs.
+                        </div>
+                        <div class="rounded-xl bg-white border-l-4 border-blue-700 border border-slate-200 p-3.5 font-mono text-xs text-slate-800">
+                            repadmin /replsummary; repadmin /showrepl *; dcdiag /test:Replications
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- MSP & Security Strip -->
+    <section id="msp" class="py-14 bg-slate-50 border-t border-slate-200">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 text-center">
+            <h2 class="text-2xl font-extrabold text-slate-950">Built for Multi-Tenant MSPs &amp; Internal IT Teams</h2>
+            <p class="mt-2 text-slate-600 max-w-2xl mx-auto">
+                Strict backend tenant isolation, technician-level customer assignments, read-only assessment tokens, and zero domain admin password storage.
+            </p>
+            <div class="mt-7 flex justify-center gap-3 flex-wrap">
+                <a href="{% url 'account_signup' %}" class="rounded-xl bg-blue-700 px-6 py-3 text-sm font-semibold text-white hover:bg-blue-800 transition">Start Free Workspace</a>
+                <a href="{% url 'account_login' %}" class="rounded-xl border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition">Sign In</a>
+            </div>
+        </div>
+    </section>
+
+    <footer class="border-t border-slate-200 bg-white py-8 text-center text-xs text-slate-500">
+        InfraGuard IT Resilience &amp; Compliance Platform · Secure Multi-Tenant Assurance
+    </footer>
+</div>
+{% endblock %}

@@ -1,0 +1,21 @@
+<div class="overflow-x-auto">
+    <table class="w-full text-left text-xs">
+        <thead class="bg-slate-50 text-slate-500 uppercase text-[11px] border-b border-slate-200">
+            <tr><th class="px-3 py-2.5">Finding</th><th class="px-3 py-2.5">Category</th><th class="px-3 py-2.5">Severity</th><th class="px-3 py-2.5">Status</th><th class="px-3 py-2.5">Owner</th><th class="px-3 py-2.5">Action</th></tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+            {% for f in findings %}
+            <tr class="hover:bg-slate-50">
+                <td class="px-3 py-3"><div class="font-semibold text-slate-900">{{ f.title }}</div><div class="text-[11px] text-slate-400">{{ f.rule_code|default:"Manual" }} · {{ f.created_at|date:"d M Y" }}</div></td>
+                <td class="px-3 py-3 text-slate-600">{{ f.get_category_display }}</td>
+                <td class="px-3 py-3"><span class="rounded-full px-2.5 py-0.5 font-bold {% if f.severity == 'CRITICAL' %}bg-red-50 text-red-700{% elif f.severity == 'HIGH' %}bg-orange-50 text-orange-700{% elif f.severity == 'MEDIUM' %}bg-amber-50 text-amber-700{% else %}bg-sky-50 text-sky-700{% endif %}">{{ f.severity }}</span></td>
+                <td class="px-3 py-3"><span class="rounded-full bg-slate-100 px-2.5 py-0.5 font-semibold text-slate-700">{{ f.get_status_display }}</span></td>
+                <td class="px-3 py-3 text-slate-600">{{ f.assigned_to.full_name|default:"Unassigned" }}</td>
+                <td class="px-3 py-3"><a href="{% url 'finding_detail' f.id %}" class="btn-brand rounded-lg px-3 py-1.5 font-semibold whitespace-nowrap">Inspect &amp; Fix</a></td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="6" class="px-3 py-5 text-slate-400">No findings match the current filter.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>

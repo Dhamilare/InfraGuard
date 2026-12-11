@@ -1,0 +1,52 @@
+{% extends "app_base.html" %}
+{% block title %}{{ finding.title }} — InfraGuard{% endblock %}
+{% block topbar_title %}Finding Remediation Workflow{% endblock %}
+{% block content %}
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+    <div>
+        <div class="flex flex-wrap items-center gap-2 mb-2">
+            <span class="rounded-full px-2.5 py-0.5 text-[11px] font-bold {% if finding.severity == 'CRITICAL' %}bg-red-50 text-red-700{% elif finding.severity == 'HIGH' %}bg-orange-50 text-orange-700{% else %}bg-amber-50 text-amber-700{% endif %}">{{ finding.severity }}</span>
+            <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-700">{{ finding.get_category_display }}</span>
+        </div>
+        <h1 class="text-xl font-bold text-slate-900">{{ finding.title }}</h1>
+    </div>
+    <a href="{% url 'findings_register' %}" class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700">← All Findings</a>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <div class="lg:col-span-8 space-y-5">
+        <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+            <h3 class="text-sm font-bold text-slate-900 mb-2">Technical Description</h3>
+            <p class="text-xs text-slate-700 whitespace-pre-line leading-relaxed">{{ finding.description }}</p>
+        </div>
+        <div class="rounded-2xl border border-slate-200 border-l-4 border-l-orange-500 bg-white p-5 shadow-xs">
+            <h3 class="text-sm font-bold text-slate-900 mb-2">Potential Business &amp; Technical Impact</h3>
+            <p class="text-xs text-slate-700 whitespace-pre-line leading-relaxed">{{ finding.potential_impact }}</p>
+        </div>
+        <div class="rounded-2xl border border-slate-200 border-l-4 border-l-emerald-600 bg-white p-5 shadow-xs">
+            <h3 class="text-sm font-bold text-slate-900 mb-2">Recommended Remediation Actions</h3>
+            <p class="text-xs text-slate-700 whitespace-pre-line leading-relaxed">{{ finding.recommended_actions }}</p>
+        </div>
+        {% if finding.powershell_command %}
+        <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="text-sm font-bold text-slate-900">PowerShell Diagnostic / Remediation</h3>
+                <button type="button" onclick="copyCodeBlock(this, 'psFixCmd')" class="rounded-lg border border-slate-300 px-3 py-1 text-xs font-semibold text-slate-700">Copy Command</button>
+            </div>
+            <pre id="psFixCmd" class="rounded-xl border border-slate-200 border-l-4 border-l-blue-700 bg-slate-50 p-4 font-mono text-xs text-slate-900 overflow-x-auto">{{ finding.powershell_command }}</pre>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="lg:col-span-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs h-fit">
+        <h3 class="text-sm font-bold text-slate-900 mb-4">Ownership &amp; Resolution</h3>
+        <form method="post" class="space-y-3">
+            {% csrf_token %}
+            {% for field in form %}
+            <div><label class="block text-xs font-semibold text-slate-700 mb-1">{{ field.label }}</label>{{ field }}</div>
+            {% endfor %}
+            <button type="submit" class="btn-brand w-full rounded-lg py-2.5 text-xs font-semibold">Save Remediation Update</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <style>
+        @page { size: A4; margin: 18mm 15mm; }
+        body { font-family: '{{ organization.font_family|default:"Inter" }}', sans-serif; font-size: 11px; color: #0F172A; line-height: 1.5; }
+        .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid {{ organization.primary_color|default:'#1D4ED8' }}; padding-bottom: 12px; margin-bottom: 18px; }
+        .title { font-size: 20px; font-weight: 700; color: {{ organization.primary_color|default:'#1D4ED8' }}; margin: 0; }
+        .score-box { background: #F8FAFC; border: 1px solid #CBD5E1; border-radius: 8px; padding: 12px 16px; margin-bottom: 18px; }
+        h2 { font-size: 14px; color: {{ organization.primary_color|default:'#1D4ED8' }}; border-bottom: 1px solid #E2E8F0; padding-bottom: 4px; margin: 18px 0 10px; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 14px; }
+        th { background: #F1F5F9; text-align: left; padding: 6px 8px; font-size: 10px; text-transform: uppercase; border-bottom: 1px solid #CBD5E1; }
+        td { padding: 7px 8px; border-bottom: 1px solid #E2E8F0; vertical-align: top; }
+        .badge { padding: 2px 6px; border-radius: 4px; font-size: 9px; font-weight: 700; }
+        .CRITICAL { background: #FEE2E2; color: #B91C1C; }
+        .HIGH { background: #FFEDD5; color: #C2410C; }
+        .MEDIUM { background: #FEF3C7; color: #B45309; }
+        .LOW { background: #E0F2FE; color: #0369A1; }
+        .footer { margin-top: 24px; padding-top: 8px; border-top: 1px solid #CBD5E1; font-size: 9px; color: #64748B; text-align: center; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div>
+            <h1 class="title">IT Resilience & Compliance Report</h1>
+            <div><strong>{{ organization.name }}</strong> · {{ organization.city }}, {{ organization.country }}</div>
+            <div>Technical Contact: {{ organization.technical_contact_name }} ({{ organization.technical_contact_email }})</div>
+        </div>
+        <div style="text-align: right;">
+            <div><strong>Generated:</strong> {{ generated_at|date:"d M Y H:i" }}</div>
+            <div><strong>Overall Health Score:</strong> {{ health_score }}%</div>
+        </div>
+    </div>
+
+    <div class="score-box">
+        <strong>Executive Summary:</strong> InfraGuard currently tracks <strong>{{ assets.count }}</strong> infrastructure assets,
+        <strong>{{ backups.count }}</strong> backup workloads, and <strong>{{ controls.count }}</strong> compliance controls
+        for {{ organization.name }}. Current resilience posture stands at <strong>{{ health_score }}%</strong>.
+    </div>
+
+    <h2>Findings & Actionable Remediation Roadmap</h2>
+    <table>
+        <thead><tr><th>Severity</th><th>Finding</th><th>Potential Impact</th><th>Recommended Actions</th><th>Status</th></tr></thead>
+        <tbody>
+            {% for f in findings %}
+            <tr>
+                <td><span class="badge {{ f.severity }}">{{ f.severity }}</span></td>
+                <td><strong>{{ f.title }}</strong></td>
+                <td>{{ f.potential_impact }}</td>
+                <td style="white-space: pre-line;">{{ f.recommended_actions }}</td>
+                <td>{{ f.get_status_display }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5">No findings recorded.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <h2>Backup & Compliance Snapshot</h2>
+    <table>
+        <thead><tr><th>Backup Workload</th><th>Vendor</th><th>RPO / RTO</th><th>Status</th></tr></thead>
+        <tbody>
+            {% for b in backups %}
+            <tr><td>{{ b.workload_name }}</td><td>{{ b.backup_vendor }}</td><td>{{ b.rpo_hours }}h / {{ b.rto_hours }}h</td><td>{{ b.get_status_display }}</td></tr>
+            {% empty %}
+            <tr><td colspan="4">No backup records registered.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="footer">{{ organization.report_footer_note }}</div>
+</body>
+</html>

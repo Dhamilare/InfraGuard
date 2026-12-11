@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Verify your InfraGuard email</title>
+</head>
+<body style="margin:0; padding:0; background-color:#F1F5F9; font-family:'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size:14px; line-height:1.6; color:#0F172A;">
+  <!-- Hidden Preheader -->
+  <div style="display:none; max-height:0; overflow:hidden; opacity:0;">
+    Confirm your work email address to activate your InfraGuard IT Resilience workspace.
+  </div>
+
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#F1F5F9; padding:32px 16px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:580px; background-color:#FFFFFF; border:1px solid #E2E8F0; border-radius:14px; overflow:hidden; box-shadow:0 4px 16px rgba(15,23,42,0.06);">
+          <!-- Top Accent Bar -->
+          <tr>
+            <td style="height:5px; background:linear-gradient(90deg, #1D4ED8 0%, #0F766E 100%); background-color:#1D4ED8; font-size:0; line-height:0;">&nbsp;</td>
+          </tr>
+
+          <!-- Header -->
+          <tr>
+            <td style="padding:28px 32px 18px 32px; border-bottom:1px solid #F1F5F9;">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+                <tr>
+                  <td valign="middle">
+                    <table role="presentation" cellspacing="0" cellpadding="0" border="0">
+                      <tr>
+                        <td style="width:36px; height:36px; border-radius:9px; background-color:#1D4ED8; color:#FFFFFF; font-weight:700; font-size:14px; text-align:center; vertical-align:middle;">
+                          IG
+                        </td>
+                        <td style="padding-left:10px;">
+                          <div style="font-size:16px; font-weight:700; color:#0F172A; letter-spacing:-0.01em;">InfraGuard</div>
+                          <div style="font-size:11px; color:#64748B;">IT Resilience &amp; Compliance Platform</div>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                  <td align="right" valign="middle">
+                    <span style="display:inline-block; background-color:#EFF6FF; color:#1D4ED8; border:1px solid #BFDBFE; border-radius:999px; padding:4px 10px; font-size:11px; font-weight:700; letter-spacing:0.03em;">
+                      EMAIL VERIFICATION
+                    </span>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Body -->
+          <tr>
+            <td style="padding:28px 32px;">
+              <h1 style="margin:0 0 12px 0; font-size:20px; font-weight:700; color:#0F172A; letter-spacing:-0.02em;">
+                Confirm your work email address
+              </h1>
+              <p style="margin:0 0 14px 0; font-size:14px; color:#334155;">
+                Hello <strong>{{ user.full_name|default:user.email }}</strong>,
+              </p>
+              <p style="margin:0 0 22px 0; font-size:14px; color:#475569;">
+                Welcome to <strong>InfraGuard</strong>. Please verify your email address to activate your account and begin assessing your organization’s infrastructure, identity security, and compliance posture.
+              </p>
+
+              <!-- Primary CTA -->
+              <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:0 0 24px 0;">
+                <tr>
+                  <td align="center" style="border-radius:9px; background-color:#1D4ED8;">
+                    <a href="{{ activate_url }}" target="_blank"
+                       style="display:inline-block; padding:13px 26px; font-size:14px; font-weight:600; color:#FFFFFF; text-decoration:none; border-radius:9px;">
+                      Verify Email &amp; Activate Account &rarr;
+                    </a>
+                  </td>
+                </tr>
+              </table>
+
+              <!-- Next Steps Box -->
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#F8FAFC; border:1px solid #E2E8F0; border-radius:10px; margin-bottom:22px;">
+                <tr>
+                  <td style="padding:16px 18px;">
+                    <div style="font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:#0F766E; margin-bottom:8px;">
+                      What happens next
+                    </div>
+                    <div style="font-size:13px; color:#334155; margin-bottom:4px;">1. Create your Organization or MSP workspace (or accept an invite).</div>
+                    <div style="font-size:13px; color:#334155; margin-bottom:4px;">2. Connect read-only Microsoft 365 Graph or Windows/AD collector.</div>
+                    <div style="font-size:13px; color:#334155;">3. Review your IT Health Score, remediation steps, and PDF report.</div>
+                  </td>
+                </tr>
+              </table>
+
+              <!-- Fallback URL -->
+              <p style="margin:0 0 6px 0; font-size:12px; color:#64748B;">
+                If the button above doesn’t work, copy and paste this link into your browser:
+              </p>
+              <div style="background-color:#F8FAFC; border:1px solid #E2E8F0; border-radius:8px; padding:10px 12px; font-family:Consolas, Menlo, monospace; font-size:11.5px; color:#1D4ED8; word-break:break-all;">
+                <a href="{{ activate_url }}" style="color:#1D4ED8; text-decoration:none;">{{ activate_url }}</a>
+              </div>
+            </td>
+          </tr>
+
+          <!-- Footer -->
+          <tr>
+            <td style="background-color:#F8FAFC; border-top:1px solid #E2E8F0; padding:18px 32px;">
+              <p style="margin:0 0 4px 0; font-size:12px; color:#64748B;">
+                If you did not create an account on InfraGuard, you can safely ignore this email.
+              </p>
+              <p style="margin:0; font-size:11px; color:#94A3B8;">
+                &copy; InfraGuard · Know your infrastructure. Identify your risks. Improve your IT resilience.
+              </p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
