@@ -2,74 +2,107 @@
 {% load socialaccount %}
 {% block title %}Create Account — InfraGuard{% endblock %}
 {% block body %}
-<div class="min-h-screen flex items-center justify-center px-4 py-10 bg-[radial-gradient(circle_at_top_right,_#EFF6FF,_#F8FAFC_50%,_#F0FDFA)]">
+<div class="min-h-screen flex items-center justify-center px-4 py-10 bg-gradient-to-br from-blue-50/80 via-slate-50 to-teal-50/60">
     <div class="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-xl shadow-slate-200/60 animate-fade-up">
-        <div class="flex items-center gap-3 mb-5">
-            <div class="h-10 w-10 rounded-xl bg-gradient-to-br from-blue-700 to-teal-600 text-white font-bold flex items-center justify-center">IG</div>
+        <!-- Brand Header -->
+        <div class="flex items-center gap-3 mb-6">
+            <div class="h-10 w-10 rounded-xl bg-gradient-to-br from-blue-700 to-teal-600 text-white font-bold flex items-center justify-center shadow-sm shrink-0">
+                IG
+            </div>
             <div>
-                <h1 class="text-lg font-bold text-slate-900">Create your InfraGuard account</h1>
+                <h1 class="text-lg font-bold text-slate-900 leading-tight">Create your InfraGuard account</h1>
                 <p class="text-xs text-slate-500">Onboard your organization or MSP workspace</p>
             </div>
         </div>
 
+        <!-- SSO Buttons -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-5">
-            <a href="{% provider_login_url 'microsoft' %}" class="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">Microsoft 365</a>
-            <a href="{% provider_login_url 'google' %}" class="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">Google Account</a>
+            <a href="{% provider_login_url 'microsoft' %}"
+               class="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-700 shadow-xs hover:bg-slate-50 hover:border-slate-400 transition">
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 21 21" fill="none">
+                    <rect x="1" y="1" width="9" height="9" fill="#F25022"/>
+                    <rect x="11" y="1" width="9" height="9" fill="#7FBA00"/>
+                    <rect x="1" y="11" width="9" height="9" fill="#00A4EF"/>
+                    <rect x="11" y="11" width="9" height="9" fill="#FFB900"/>
+                </svg>
+                <span>Microsoft 365</span>
+            </a>
+
+            <a href="{% provider_login_url 'google' %}"
+               class="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-700 shadow-xs hover:bg-slate-50 hover:border-slate-400 transition">
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24">
+                    <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+                    <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+                    <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+                    <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+                </svg>
+                <span>Google Account</span>
+            </a>
         </div>
 
         <div class="relative flex py-2 items-center mb-4">
             <div class="flex-grow border-t border-slate-200"></div>
-            <span class="shrink mx-3 text-[11px] font-medium text-slate-400 uppercase tracking-wider">Or register with email</span>
+            <span class="shrink mx-3 text-[11px] font-medium text-slate-400 uppercase tracking-wider">Or register with work email</span>
             <div class="flex-grow border-t border-slate-200"></div>
         </div>
 
         {% if form.non_field_errors %}
-            <div class="mb-4 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-700">{{ form.non_field_errors.0 }}</div>
+            <div class="mb-4 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-700">
+                {{ form.non_field_errors.0 }}
+            </div>
         {% endif %}
 
         <form method="post" action="{% url 'account_signup' %}" class="space-y-4">
             {% csrf_token %}
+            {% if redirect_field_value %}
+                <input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value }}">
+            {% endif %}
+
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1" for="{{ form.first_name.id_for_label }}">First Name</label>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1.5" for="{{ form.first_name.id_for_label }}">First Name</label>
                     {{ form.first_name }}
                     {% for err in form.first_name.errors %}<p class="mt-1 text-xs text-red-600">{{ err }}</p>{% endfor %}
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1" for="{{ form.last_name.id_for_label }}">Last Name</label>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1.5" for="{{ form.last_name.id_for_label }}">Last Name</label>
                     {{ form.last_name }}
                     {% for err in form.last_name.errors %}<p class="mt-1 text-xs text-red-600">{{ err }}</p>{% endfor %}
                 </div>
             </div>
 
             <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1" for="{{ form.email.id_for_label }}">Work Email</label>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5" for="{{ form.email.id_for_label }}">Work Email</label>
                 {{ form.email }}
                 {% for err in form.email.errors %}<p class="mt-1 text-xs text-red-600">{{ err }}</p>{% endfor %}
             </div>
 
             <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1" for="{{ form.job_title.id_for_label }}">Job Title (Optional)</label>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5" for="{{ form.job_title.id_for_label }}">Job Title <span class="font-normal text-slate-400">(Optional)</span></label>
                 {{ form.job_title }}
+                {% for err in form.job_title.errors %}<p class="mt-1 text-xs text-red-600">{{ err }}</p>{% endfor %}
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1" for="{{ form.password1.id_for_label }}">Password</label>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1.5" for="{{ form.password1.id_for_label }}">Password</label>
                     {{ form.password1 }}
                     {% for err in form.password1.errors %}<p class="mt-1 text-xs text-red-600">{{ err }}</p>{% endfor %}
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1" for="{{ form.password2.id_for_label }}">Confirm Password</label>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1.5" for="{{ form.password2.id_for_label }}">Confirm Password</label>
                     {{ form.password2 }}
                     {% for err in form.password2.errors %}<p class="mt-1 text-xs text-red-600">{{ err }}</p>{% endfor %}
                 </div>
             </div>
+            <p class="text-[11px] text-slate-400">Use at least 10 characters with a strong mix of letters and numbers.</p>
 
-            <button type="submit" class="w-full rounded-lg bg-blue-700 py-2.5 text-sm font-semibold text-white hover:bg-blue-800 transition">Create Account</button>
+            <button type="submit" class="w-full rounded-lg bg-blue-700 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-800 active:scale-[0.99] transition">
+                Create Account
+            </button>
         </form>
 
-        <p class="mt-5 text-center text-xs text-slate-500">
+        <p class="mt-6 text-center text-xs text-slate-500">
             Already registered? <a href="{% url 'account_login' %}" class="font-semibold text-blue-700 hover:underline">Sign In</a>
         </p>
     </div>
